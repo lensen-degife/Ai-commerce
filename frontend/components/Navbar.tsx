@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -17,19 +17,36 @@ export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const lastY = useRef(0);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      if (y <= 12) {
+        setVisible(true);
+      } else if (y > lastY.current && y > 80) {
+        setVisible(false);
+      } else if (y < lastY.current) {
+        setVisible(true);
+      }
+      lastY.current = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const showBar = visible || open;
+
   return (
     <header
       className={`sticky top-0 z-50 text-white transition-all duration-300 ${
+        showBar ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
+      } ${
         scrolled
-          ? "bg-[#736e69]/95 shadow-md backdrop-blur-md py-0"
+          ? "bg-[#736e69]/95 shadow-md backdrop-blur-md"
           : "bg-[#736e69]"
       }`}
     >
