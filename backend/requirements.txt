@@ -3,3 +3,4 @@ uvicorn[standard]>=0.29
 pydantic>=2.6
 PyJWT>=2.8
 python-dotenv>=1.0
+psycopg[binary]>=3.1

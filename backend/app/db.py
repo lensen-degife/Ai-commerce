@@ -5,6 +5,15 @@ from pathlib import Path
 
 from . import config
 
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+    IntegrityError = (sqlite3.IntegrityError, psycopg.IntegrityError)
+except ImportError:
+    psycopg = None
+    dict_row = None
+    IntegrityError = (sqlite3.IntegrityError,)
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sellers(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,6 +75,20 @@ CREATE TABLE IF NOT EXISTS claims(
 """
 
 
+def _is_pg() -> bool:
+    return bool(config.DATABASE_URL)
+
+
+class _PgConn:
+    """Thin wrapper so psycopg connections accept SQLite-style '?' placeholders."""
+
+    def __init__(self, raw):
+        self._raw = raw
+
+    def execute(self, sql: str, params=()):
+        return self._raw.execute(sql.replace("?", "%s"), params)
+
+
 def now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -82,17 +105,32 @@ def to_iso(value) -> str:
 
 
 def init_db() -> None:
+    migrations = [
+        ("contact_handle", "TEXT"),
+        ("group_key", "TEXT"),
+        ("title", "TEXT"),
+        ("currency", "TEXT NOT NULL DEFAULT 'ETB'"),
+        ("price_original", "DOUBLE PRECISION" if _is_pg() else "REAL"),
+    ]
+    if _is_pg():
+        pg_schema = (
+            SCHEMA.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+            .replace("REAL", "DOUBLE PRECISION")
+        )
+        with conn() as c:
+            for stmt in pg_schema.split(";"):
+                stmt = stmt.strip()
+                if stmt:
+                    c.execute(stmt)
+            for col, col_def in migrations:
+                c.execute(f"ALTER TABLE listings ADD COLUMN IF NOT EXISTS {col} {col_def}")
+            c.execute("CREATE INDEX IF NOT EXISTS idx_listings_group ON listings(group_key)")
+        return
+
     Path(config.DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     with conn() as c:
         c.executescript(SCHEMA)
         existing = {r["name"] for r in c.execute("PRAGMA table_info(listings)").fetchall()}
-        migrations = [
-            ("contact_handle", "TEXT"),
-            ("group_key", "TEXT"),
-            ("title", "TEXT"),
-            ("currency", "TEXT NOT NULL DEFAULT 'ETB'"),
-            ("price_original", "REAL"),
-        ]
         for col, col_def in migrations:
             if col not in existing:
                 c.execute(f"ALTER TABLE listings ADD COLUMN {col} {col_def}")
@@ -101,6 +139,20 @@ def init_db() -> None:
 
 @contextmanager
 def conn():
+    if _is_pg():
+        if psycopg is None:
+            raise RuntimeError("psycopg is required when DATABASE_URL is set")
+        raw = psycopg.connect(config.DATABASE_URL, row_factory=dict_row)
+        try:
+            yield _PgConn(raw)
+            raw.commit()
+        except Exception:
+            raw.rollback()
+            raise
+        finally:
+            raw.close()
+        return
+
     c = sqlite3.connect(config.DB_PATH)
     c.row_factory = sqlite3.Row
     c.execute("PRAGMA foreign_keys=ON")

@@ -1,7 +1,6 @@
 import hmac
 import json
 import secrets
-import sqlite3
 import statistics
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -65,11 +64,13 @@ def health():
 def register(body: Credentials):
     with db.conn() as c:
         try:
-            cur = c.execute("INSERT INTO sellers(handle,password_hash,created_at) VALUES(?,?,?)",
-                            (body.handle, security.hash_password(body.password), db.now()))
-        except sqlite3.IntegrityError:
+            row = c.execute(
+                "INSERT INTO sellers(handle,password_hash,created_at) VALUES(?,?,?) RETURNING id",
+                (body.handle, security.hash_password(body.password), db.now()),
+            ).fetchone()
+        except db.IntegrityError:
             raise HTTPException(409, "That handle is already registered.")
-        sid = cur.lastrowid
+        sid = row["id"]
     return {"id": sid, "handle": body.handle, "handle_verified": False, "verified": False}
 
 
@@ -137,14 +138,14 @@ def get_listing(listing_id: int):
 @app.post("/listings", status_code=201, tags=["listings"])
 def create_listing(body: ListingIn, seller=Depends(current_seller)):
     with db.conn() as c:
-        cur = c.execute(
+        created = c.execute(
             "INSERT INTO listings(dedupe_key,source,channel,seller_id,seller_handle,product,plan,months,price_etb,"
             "offer_type,payment_methods,warranty_days,proof_url,status,posted_at,created_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?,?)",
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'pending',?,?) RETURNING id",
             ("seller:" + secrets.token_hex(8), "seller_upload", "seller_upload", seller["id"], seller["handle"],
              body.product, body.plan, body.months, body.price_etb, body.offer_type,
-             json.dumps(body.payment_methods), body.warranty_days, body.proof_url, db.now(), db.now()))
-        row = c.execute("SELECT * FROM listings WHERE id=?", (cur.lastrowid,)).fetchone()
+             json.dumps(body.payment_methods), body.warranty_days, body.proof_url, db.now(), db.now())).fetchone()
+        row = c.execute("SELECT * FROM listings WHERE id=?", (created["id"],)).fetchone()
         return scoring.format_listing(c, row)
 
 
@@ -177,8 +178,8 @@ def seller_profile(handle: str):
         raise HTTPException(422, str(e))
     with db.conn() as c:
         s = c.execute("SELECT verified, handle_verified FROM sellers WHERE handle=?", (handle,)).fetchone()
-        live = c.execute("SELECT COUNT(*) FROM listings WHERE seller_handle=? AND status='live'", (handle,)).fetchone()[0]
-        total = c.execute("SELECT COUNT(*) FROM listings WHERE seller_handle=?", (handle,)).fetchone()[0]
+        live = c.execute("SELECT COUNT(*) AS cnt FROM listings WHERE seller_handle=? AND status='live'", (handle,)).fetchone()["cnt"]
+        total = c.execute("SELECT COUNT(*) AS cnt FROM listings WHERE seller_handle=?", (handle,)).fetchone()["cnt"]
         if not s and not total:
             raise HTTPException(404, "No seller or listings found for that handle.")
         return {"handle": handle, "registered": bool(s), "verified": bool(s and s["verified"]),
@@ -197,7 +198,7 @@ def create_report(body: ReportIn):
                       " VALUES(?,?,?,?,?,?,?)",
                       (body.listing_id, row["seller_handle"], body.reporter_id, body.promised_months,
                        body.actual_months, body.note, db.now()))
-        except sqlite3.IntegrityError:
+        except db.IntegrityError:
             raise HTTPException(409, "You already reported this listing.")
         return {"seller_handle": row["seller_handle"], "seller_stats": scoring.seller_stats(c, row["seller_handle"])}
 

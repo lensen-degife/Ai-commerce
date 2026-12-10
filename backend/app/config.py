@@ -6,6 +6,7 @@ try:
 except ImportError:  # python-dotenv is optional
     pass
 
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 DB_PATH = os.getenv("DB_PATH", "data/market.db")
 JWT_SECRET = os.getenv("JWT_SECRET", "dev-only-secret-change-me-please-use-a-long-random-value")
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "admin-dev-token")
