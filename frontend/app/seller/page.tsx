@@ -9,6 +9,7 @@ import {
   loginSeller,
   registerSeller,
   startClaim,
+  verifyClaimAuto,
 } from "@/lib/api";
 import type { Listing, SellerMe } from "@/lib/types";
 
@@ -100,6 +101,18 @@ export default function SellerPortalPage() {
   async function handleClaim() {
     const res = await startClaim(token);
     setClaimCode(`${res.code} — ${res.instructions}`);
+  }
+
+  async function handleAutoVerify() {
+    setMsg(null);
+    try {
+      const res = await verifyClaimAuto(token);
+      setClaimCode(`Verified ${res.handle}! Linked ${res.telegram_listings_linked} Telegram listing(s).`);
+      const u = await getMe(token);
+      setMe(u);
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : "Auto-verification failed");
+    }
   }
 
   function logout() {
@@ -194,8 +207,15 @@ export default function SellerPortalPage() {
       </div>
 
       {claimCode && (
-        <div className="mt-4 rounded-md border border-[#e6e5e3] bg-[#f6f6f5] p-4 text-xs text-[#1e1e1e]">
-          {claimCode}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#e6e5e3] bg-[#f6f6f5] p-4 text-xs text-[#1e1e1e]">
+          <span>{claimCode}</span>
+          <button
+            type="button"
+            onClick={handleAutoVerify}
+            className="rounded bg-[#736e69] px-3.5 py-1.5 font-medium text-white hover:bg-[#625d58]"
+          >
+            Verify Now (t.me)
+          </button>
         </div>
       )}
 

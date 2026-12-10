@@ -215,6 +215,47 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Trust Score Guide */}
+      <section className="mx-auto max-w-6xl px-6 pb-8">
+        <div className="grid gap-6 md:grid-cols-3">
+          <div className="rounded-md border border-[#e6e5e3] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#736e69]">
+              01 &middot; Price Benchmark
+            </p>
+            <h3 className="mt-1.5 text-sm font-semibold text-[#1e1e1e]">
+              Official USD Comparison
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6e6a66]">
+              Offers under 40% of the official monthly price trigger a high-risk price warning.
+            </p>
+          </div>
+          <div className="rounded-md border border-[#e6e5e3] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#736e69]">
+              02 &middot; Account Type
+            </p>
+            <h3 className="mt-1.5 text-sm font-semibold text-[#1e1e1e]">
+              Own vs. Provided / Shared
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6e6a66]">
+              Activation on your own email scores highest; shared slots and seller-provided logins
+              carry medium risk flags.
+            </p>
+          </div>
+          <div className="rounded-md border border-[#e6e5e3] bg-white p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[#736e69]">
+              03 &middot; Longevity Reports
+            </p>
+            <h3 className="mt-1.5 text-sm font-semibold text-[#1e1e1e]">
+              Real Delivery Ratio
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#6e6a66]">
+              Buyers report how many months a plan actually lasted, updating each seller&apos;s
+              public delivery ratio.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Section 4: Featured Offers (mirrors "Featured Products" with 2nd card in taupe) */}
       {featured.length > 0 && (
         <section className="mx-auto max-w-6xl px-6 py-14">

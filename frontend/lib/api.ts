@@ -134,6 +134,15 @@ export function startClaim(
   });
 }
 
+export function verifyClaimAuto(
+  token: string
+): Promise<{ handle: string; handle_verified: boolean; telegram_listings_linked: number }> {
+  return req("/claims/verify", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function adminGetListings(
   adminToken: string,
   status = "pending"

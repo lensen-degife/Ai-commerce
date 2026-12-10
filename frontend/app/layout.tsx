@@ -19,6 +19,18 @@ export const metadata: Metadata = {
   title: "Ethio Sub Market — Verified AI Subscription Index",
   description:
     "Compare AI subscription offers in Ethiopia, check scam risk against official prices, and track real subscription lifespan.",
+  openGraph: {
+    title: "Ethio Sub Market — Verified AI Subscription Index",
+    description:
+      "Compare ChatGPT, Claude, Copilot, and Gemini offers in ETB & USD, check scam risk, and track seller delivery history.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Ethio Sub Market — Verified AI Subscription Index",
+    description:
+      "Compare AI subscription offers in Ethiopia against official pricing and buyer longevity reports.",
+  },
 };
 
 export default function RootLayout({

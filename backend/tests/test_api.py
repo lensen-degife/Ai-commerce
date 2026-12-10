@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app import config
+from app import config, main as main_mod, security
 from app.main import app
 
 ADMIN = {"X-Admin-Token": "test-admin"}
@@ -9,6 +9,7 @@ ADMIN = {"X-Admin-Token": "test-admin"}
 
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
+    security._RATE_BUCKETS.clear()
     monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "test.db"))
     monkeypatch.setattr(config, "ADMIN_TOKEN", "test-admin")
     with TestClient(app) as c:
@@ -176,3 +177,26 @@ def test_listings_search_and_pagination(client):
     assert len(page1["items"]) == 3
     assert len(page2["items"]) >= 1
     assert {i["id"] for i in page1["items"]}.isdisjoint({i["id"] for i in page2["items"]})
+
+
+def test_auto_claim_verification(client, monkeypatch):
+    client.post("/admin/import-sample", headers=ADMIN)
+    h = auth(client, "@selam_ai")
+    code = client.post("/claims", headers=h).json()["code"]
+
+    monkeypatch.setattr(main_mod, "_fetch_tme_html", lambda _h: "<html>bio without code</html>")
+    assert client.post("/claims/verify", headers=h).status_code == 400
+
+    monkeypatch.setattr(main_mod, "_fetch_tme_html", lambda _h: f"<html><div>{code}</div></html>")
+    res = client.post("/claims/verify", headers=h)
+    assert res.status_code == 200
+    data = res.json()
+    assert data["handle_verified"] and data["telegram_listings_linked"] >= 2
+
+
+def test_rate_limiting(client):
+    for _ in range(10):
+        r = client.post("/auth/register", json={"handle": "ab", "password": "password123"})
+        assert r.status_code == 422
+    blocked = client.post("/auth/register", json={"handle": "ab", "password": "password123"})
+    assert blocked.status_code == 429

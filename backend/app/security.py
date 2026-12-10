@@ -2,12 +2,29 @@ import hashlib
 import hmac
 import os
 import time
+from collections import defaultdict
 
 import jwt
+from fastapi import HTTPException, Request
 
 from . import config
 
 TOKEN_TTL_SECONDS = 12 * 3600
+_RATE_BUCKETS: dict[tuple[str, str], list[float]] = defaultdict(list)
+
+
+def rate_limit(bucket: str, max_calls: int, window_seconds: int = 60):
+    def _dep(request: Request) -> None:
+        ip = request.client.host if request.client else "unknown"
+        key = (bucket, ip)
+        now = time.monotonic()
+        calls = [t for t in _RATE_BUCKETS[key] if now - t < window_seconds]
+        if len(calls) >= max_calls:
+            raise HTTPException(429, "Too many requests. Please slow down and try again shortly.")
+        calls.append(now)
+        _RATE_BUCKETS[key] = calls
+
+    return _dep
 
 
 def hash_password(password: str) -> str:

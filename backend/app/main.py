@@ -2,6 +2,8 @@ import hmac
 import json
 import secrets
 import statistics
+import urllib.error
+import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -60,7 +62,8 @@ def health():
 
 
 # ---------- auth ----------
-@app.post("/auth/register", status_code=201, tags=["auth"])
+@app.post("/auth/register", status_code=201, tags=["auth"],
+          dependencies=[Depends(security.rate_limit("register", 10, 60))])
 def register(body: Credentials):
     with db.conn() as c:
         try:
@@ -74,7 +77,8 @@ def register(body: Credentials):
     return {"id": sid, "handle": body.handle, "handle_verified": False, "verified": False}
 
 
-@app.post("/auth/login", tags=["auth"])
+@app.post("/auth/login", tags=["auth"],
+          dependencies=[Depends(security.rate_limit("login", 15, 60))])
 def login(body: Credentials):
     with db.conn() as c:
         row = c.execute("SELECT * FROM sellers WHERE handle=?", (body.handle,)).fetchone()
@@ -187,7 +191,8 @@ def seller_profile(handle: str):
                 "stats": scoring.seller_stats(c, handle)}
 
 
-@app.post("/reports", status_code=201, tags=["reports"])
+@app.post("/reports", status_code=201, tags=["reports"],
+          dependencies=[Depends(security.rate_limit("reports", 10, 60))])
 def create_report(body: ReportIn):
     with db.conn() as c:
         row = c.execute("SELECT seller_handle, status FROM listings WHERE id=?", (body.listing_id,)).fetchone()
@@ -203,6 +208,22 @@ def create_report(body: ReportIn):
         return {"seller_handle": row["seller_handle"], "seller_stats": scoring.seller_stats(c, row["seller_handle"])}
 
 
+def _fetch_tme_html(handle: str) -> str:
+    url = f"https://t.me/{handle.lstrip('@')}"
+    req = urllib.request.Request(url, headers={"User-Agent": "EthioSubMarket/1.0"})
+    with urllib.request.urlopen(req, timeout=5) as resp:
+        return resp.read().decode("utf-8", errors="ignore")
+
+
+def _confirm_claim_in_db(c, handle: str, seller_id: int) -> int:
+    c.execute("UPDATE claims SET confirmed=1 WHERE handle=?", (handle,))
+    c.execute("UPDATE sellers SET handle_verified=1 WHERE id=?", (seller_id,))
+    return c.execute(
+        "UPDATE listings SET seller_id=? WHERE seller_handle=? AND source='telegram'",
+        (seller_id, handle),
+    ).rowcount
+
+
 @app.post("/claims", status_code=201, tags=["sellers"])
 def start_claim(seller=Depends(current_seller)):
     code = "SUBTRUST-" + secrets.token_hex(4).upper()
@@ -211,11 +232,30 @@ def start_claim(seller=Depends(current_seller)):
                   "ON CONFLICT(handle) DO UPDATE SET code=excluded.code, confirmed=0, created_at=excluded.created_at",
                   (seller["handle"], seller["id"], code, db.now()))
     return {"handle": seller["handle"], "code": code,
-            "instructions": "Put this code in your Telegram channel or profile bio, then ask an admin to confirm."}
+            "instructions": "Put this code in your Telegram channel or profile bio, then click Verify Now (or ask an admin)."}
+
+
+@app.post("/claims/verify", tags=["sellers"],
+          dependencies=[Depends(security.rate_limit("claims_verify", 10, 60))])
+def verify_claim_auto(seller=Depends(current_seller)):
+    with db.conn() as c:
+        claim = c.execute("SELECT * FROM claims WHERE handle=?", (seller["handle"],)).fetchone()
+        if not claim:
+            raise HTTPException(404, "Start a handle claim first at POST /claims.")
+    try:
+        html = _fetch_tme_html(seller["handle"])
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise HTTPException(502, "Could not reach t.me to verify handle.")
+    if claim["code"] not in html:
+        raise HTTPException(400, "Verification code not found on your public t.me page yet.")
+    with db.conn() as c:
+        n = _confirm_claim_in_db(c, seller["handle"], claim["seller_id"])
+    return {"handle": seller["handle"], "handle_verified": True, "telegram_listings_linked": n}
 
 
 # ---------- tools ----------
-@app.post("/scam-check", tags=["tools"])
+@app.post("/scam-check", tags=["tools"],
+          dependencies=[Depends(security.rate_limit("scam_check", 30, 60))])
 def scam_check(body: ScamCheckIn):
     with db.conn() as c:
         return scoring.scam_check(c, body.text)
@@ -278,10 +318,7 @@ def confirm_claim(handle: str):
         claim = c.execute("SELECT * FROM claims WHERE handle=?", (handle,)).fetchone()
         if not claim:
             raise HTTPException(404, "No claim started for that handle.")
-        c.execute("UPDATE claims SET confirmed=1 WHERE handle=?", (handle,))
-        c.execute("UPDATE sellers SET handle_verified=1 WHERE id=?", (claim["seller_id"],))
-        n = c.execute("UPDATE listings SET seller_id=? WHERE seller_handle=? AND source='telegram'",
-                      (claim["seller_id"], handle)).rowcount
+        n = _confirm_claim_in_db(c, handle, claim["seller_id"])
     return {"handle": handle, "handle_verified": True, "telegram_listings_linked": n}
 
 
