@@ -103,3 +103,64 @@ def test_claim_flow_links_telegram_listings(client):
     assert r["handle_verified"] and r["telegram_listings_linked"] >= 2
     assert client.post("/admin/sellers/@selam_ai/verify", headers=ADMIN).json()["verified"]
     assert client.get("/sellers/@selam_ai").json()["verified"]
+
+
+def test_repost_dedupe_and_price_update(client, monkeypatch):
+    monkeypatch.setattr(config, "USD_RATE_ETB", 150.0)
+    posts = [
+        {
+            "channel": "market_et",
+            "message_url": "https://t.me/market_et/1",
+            "posted_at": "2026-12-01T10:00:00Z",
+            "text": "ChatGPT Plus 1M Apple Pay 6.20 USD\nEmail + Password\n@helper_et",
+        },
+        {
+            "channel": "market_et",
+            "message_url": "https://t.me/market_et/2",
+            "posted_at": "2026-12-02T10:00:00Z",
+            "text": "Restocked! ChatGPT Plus 1M Apple Pay 4.99 USD\nEmail + Password\n@helper_et",
+        },
+        {
+            "channel": "market_et",
+            "message_url": "https://t.me/market_et/3",
+            "posted_at": "2026-12-03T10:00:00Z",
+            "text": "Flash sale! ChatGPT Plus 1M Apple Pay 4.99 USD\nEmail + Password\n@helper_et",
+        },
+    ]
+    r1 = client.post("/admin/import", json={"posts": [posts[0]]}, headers=ADMIN).json()
+    r2 = client.post("/admin/import", json={"posts": [posts[1]]}, headers=ADMIN).json()
+    r3 = client.post("/admin/import", json={"posts": [posts[2]]}, headers=ADMIN).json()
+    assert r1 == {"imported": 1, "refreshed": 0, "skipped": 0}
+    assert r2 == {"imported": 1, "refreshed": 0, "skipped": 0}
+    assert r3 == {"imported": 0, "refreshed": 1, "skipped": 0}
+
+    live = client.get("/listings").json()["items"]
+    assert len(live) == 1
+    item = live[0]
+    assert item["price_original"] == 4.99
+    assert item["currency"] == "USD"
+    assert item["price_etb"] == round(4.99 * 150.0)
+    assert item["message_url"] == "https://t.me/market_et/3"
+    assert item["seller_handle"] == "@market_et"
+    assert item["contact_handle"] == "@helper_et"
+    assert "PROVIDED_ACCOUNT" in {f["code"] for f in item["flags"]}
+
+
+def test_catalog_post_imports_one_listing_per_tracked_line(client):
+    post = {
+        "channel": "stock_et",
+        "message_url": "https://t.me/stock_et/10",
+        "text": (
+            "📦 In stock (19)\n"
+            "📦 Telegram Stars · 615 Stars\n"
+            "📦 Gemini Plus 6 month Link · 500.00 ETB · (188)\n"
+            "📦 Gemini Plus 12 month Link · 400.00 ETB · (133)\n"
+            "📦 Nord VPN 3M Link · 800.00 ETB · (13)"
+        ),
+    }
+    res = client.post("/admin/import", json={"posts": [post]}, headers=ADMIN).json()
+    assert res == {"imported": 2, "refreshed": 0, "skipped": 0}
+    live = client.get("/listings").json()["items"]
+    assert len(live) == 2
+    assert {i["months"] for i in live} == {6, 12}
+    assert {i["price_etb"] for i in live} == {500, 400}

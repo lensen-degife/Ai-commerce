@@ -31,6 +31,8 @@ def compute_flags(product, months, price, offer_type, stats, verified=False):
         flags.append({"code": "LONG_DURATION", "level": "medium", "label": f"{months}-month claim"})
     if offer_type == "shared_account":
         flags.append({"code": "SHARED_ACCOUNT", "level": "medium", "label": "Shared account"})
+    if offer_type == "provided_account":
+        flags.append({"code": "PROVIDED_ACCOUNT", "level": "medium", "label": "Seller provides the login"})
     if offer_type == "unknown":
         flags.append({"code": "ACCOUNT_TYPE_UNCLEAR", "level": "low", "label": "Account type unclear"})
     if stats and stats["reports"] >= 2 and stats["delivery_ratio"] < 0.5:

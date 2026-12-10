@@ -6,24 +6,69 @@ from typing import Optional
 from . import db, parser
 
 
-def dedupe_key(channel: str, message_url: Optional[str], text: str) -> str:
-    return message_url or hashlib.sha1(f"{channel}|{text}".encode()).hexdigest()
+def make_group_key(channel: str, title: str, offer_type: str, months: int) -> str:
+    norm_title = re.sub(r"[^a-z0-9]", "", title.lower())
+    raw = f"{channel.strip().lstrip('@').lower()}|{norm_title}|{offer_type}|{months}"
+    return hashlib.sha1(raw.encode()).hexdigest()
 
 
 def ingest_post(c, text: str, channel: str, message_url: Optional[str] = None,
-                posted_at=None, seller_handle: Optional[str] = None) -> Optional[int]:
-    """Parse one post and store it. Returns the new listing id, or None if skipped."""
-    p = parser.extract(text)
-    if not p["product"] or not p["price_etb"]:
-        return None
-    handle = p["seller_handle"] or (seller_handle.lower() if seller_handle else None)
-    if not handle:
-        handle = "@" + re.sub(r"\W+", "_", channel).strip("_").lower()
-    cur = c.execute(
-        "INSERT OR IGNORE INTO listings(dedupe_key,source,channel,message_url,seller_handle,product,plan,"
-        "months,price_etb,offer_type,payment_methods,status,confidence,raw_text,posted_at,created_at) "
-        "VALUES(?,?,?,?,?,?,?,?,?,?,?,'live',?,?,?,?)",
-        (dedupe_key(channel, message_url, text), "telegram", channel, message_url, handle,
-         p["product"], p["plan"], p["months"], p["price_etb"], p["offer_type"],
-         json.dumps(p["payment_methods"]), p["confidence"], text[:1000], db.to_iso(posted_at), db.now()))
-    return cur.lastrowid if cur.rowcount else None
+                posted_at=None, seller_handle: Optional[str] = None) -> dict:
+    """Parse one post and store all offers. Returns {items, new, refreshed}."""
+    items = parser.extract_items(text)
+    if not items:
+        return {"items": 0, "new": 0, "refreshed": 0}
+
+    ch_clean = channel.strip().lstrip("@").lower()
+    seller = "@" + ch_clean
+    posted_iso = db.to_iso(posted_at)
+    new_count = 0
+    refreshed_count = 0
+
+    for p in items:
+        gkey = make_group_key(ch_clean, p["title"], p["offer_type"], p["months"])
+        dkey = f"{gkey}:{p['price_etb']}"
+        contact = p["seller_handle"]
+        if contact == seller:
+            contact = None
+
+        existing = c.execute(
+            "SELECT id, posted_at FROM listings WHERE dedupe_key=?", (dkey,)
+        ).fetchone()
+
+        if existing:
+            if posted_iso > existing["posted_at"]:
+                c.execute(
+                    "UPDATE listings SET posted_at=?, message_url=? WHERE id=?",
+                    (posted_iso, message_url, existing["id"]),
+                )
+                refreshed_count += 1
+        else:
+            c.execute(
+                "INSERT INTO listings(dedupe_key,group_key,source,channel,message_url,seller_handle,"
+                "contact_handle,title,product,plan,months,price_etb,currency,price_original,"
+                "offer_type,payment_methods,warranty_days,status,confidence,raw_text,posted_at,created_at) "
+                "VALUES(?,?,'telegram',?,?,?,?,?,?,?,?,?,?,?,?,?,?,'live',?,?,?,?)",
+                (
+                    dkey, gkey, ch_clean, message_url, seller, contact,
+                    p["title"], p["product"], p["plan"], p["months"], p["price_etb"],
+                    p["currency"], p["price_original"], p["offer_type"],
+                    json.dumps(p["payment_methods"]), p["warranty_days"],
+                    p["confidence"], text[:1000], posted_iso, db.now(),
+                ),
+            )
+            new_count += 1
+
+        newest = c.execute(
+            "SELECT id FROM listings WHERE group_key=? AND status IN ('live','expired') "
+            "ORDER BY posted_at DESC, id DESC LIMIT 1",
+            (gkey,),
+        ).fetchone()
+        if newest:
+            c.execute("UPDATE listings SET status='live' WHERE id=?", (newest["id"],))
+            c.execute(
+                "UPDATE listings SET status='expired' WHERE group_key=? AND status='live' AND id!=?",
+                (gkey, newest["id"]),
+            )
+
+    return {"items": len(items), "new": new_count, "refreshed": refreshed_count}

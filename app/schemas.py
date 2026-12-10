@@ -4,7 +4,7 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field, field_validator
 
 Product = Literal["ChatGPT", "Claude", "Copilot", "Gemini"]
-OfferType = Literal["own_account", "shared_account", "unknown"]
+OfferType = Literal["own_account", "shared_account", "provided_account", "unknown"]
 PAYMENT_METHODS = {"Telebirr", "CBE Birr", "Bank transfer", "Cash", "USDT"}
 HANDLE_RE = re.compile(r"^@?[A-Za-z0-9_]{5,32}$")
 

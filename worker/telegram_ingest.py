@@ -24,19 +24,20 @@ async def run() -> None:
         sys.exit("Set TELEGRAM_API_ID, TELEGRAM_API_HASH and TELEGRAM_CHANNELS in .env")
 
     db.init_db()
-    stored = skipped = 0
+    stored = refreshed = skipped = 0
     async with TelegramClient("worker/telegram", int(api_id), api_hash) as client:
         for ch in channels:
             async for msg in client.iter_messages(ch, limit=limit):
                 if not msg.text:
                     continue
                 with db.conn() as c:
-                    new_id = ingest.ingest_post(
+                    res = ingest.ingest_post(
                         c, msg.text, ch, f"https://t.me/{ch}/{msg.id}", msg.date)
-                stored += 1 if new_id else 0
-                skipped += 0 if new_id else 1
+                stored += res["new"]
+                refreshed += res["refreshed"]
+                skipped += 1 if res["items"] == 0 else 0
             await asyncio.sleep(2)  # be gentle with Telegram
-    print(f"Stored {stored} new listings, skipped {skipped} (no match or duplicate).")
+    print(f"Stored {stored} new listings, refreshed {refreshed}, skipped {skipped} posts (no match).")
     with db.conn() as c:
         from datetime import datetime, timedelta, timezone
         cutoff = (datetime.now(timezone.utc) - timedelta(days=config.LISTING_MAX_AGE_DAYS)).isoformat(timespec="seconds")

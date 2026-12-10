@@ -17,15 +17,20 @@ CREATE TABLE IF NOT EXISTS sellers(
 CREATE TABLE IF NOT EXISTS listings(
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   dedupe_key TEXT NOT NULL UNIQUE,
+  group_key TEXT,
   source TEXT NOT NULL CHECK(source IN ('telegram','seller_upload')),
   channel TEXT,
   message_url TEXT,
   seller_id INTEGER REFERENCES sellers(id),
   seller_handle TEXT NOT NULL,
+  contact_handle TEXT,
+  title TEXT,
   product TEXT NOT NULL,
   plan TEXT NOT NULL,
   months INTEGER NOT NULL,
   price_etb INTEGER NOT NULL,
+  currency TEXT NOT NULL DEFAULT 'ETB',
+  price_original REAL,
   offer_type TEXT NOT NULL,
   payment_methods TEXT NOT NULL DEFAULT '[]',
   warranty_days INTEGER NOT NULL DEFAULT 0,
@@ -80,6 +85,18 @@ def init_db() -> None:
     Path(config.DB_PATH).parent.mkdir(parents=True, exist_ok=True)
     with conn() as c:
         c.executescript(SCHEMA)
+        existing = {r["name"] for r in c.execute("PRAGMA table_info(listings)").fetchall()}
+        migrations = [
+            ("contact_handle", "TEXT"),
+            ("group_key", "TEXT"),
+            ("title", "TEXT"),
+            ("currency", "TEXT NOT NULL DEFAULT 'ETB'"),
+            ("price_original", "REAL"),
+        ]
+        for col, col_def in migrations:
+            if col not in existing:
+                c.execute(f"ALTER TABLE listings ADD COLUMN {col} {col_def}")
+        c.execute("CREATE INDEX IF NOT EXISTS idx_listings_group ON listings(group_key)")
 
 
 @contextmanager

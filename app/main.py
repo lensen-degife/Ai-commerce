@@ -279,30 +279,30 @@ def confirm_claim(handle: str):
 
 @app.post("/admin/import", tags=["admin"], dependencies=[Depends(require_admin)])
 def import_posts(body: ImportIn):
-    ids, skipped = [], 0
+    imported = refreshed = skipped = 0
     with db.conn() as c:
         for p in body.posts:
-            new_id = ingest.ingest_post(c, p.text, p.channel, p.message_url, p.posted_at, p.seller_handle)
-            if new_id:
-                ids.append(new_id)
-            else:
+            res = ingest.ingest_post(c, p.text, p.channel, p.message_url, p.posted_at, p.seller_handle)
+            imported += res["new"]
+            refreshed += res["refreshed"]
+            if res["items"] == 0:
                 skipped += 1
-    return {"imported": len(ids), "skipped": skipped, "ids": ids}
+    return {"imported": imported, "refreshed": refreshed, "skipped": skipped}
 
 
 @app.post("/admin/import-sample", tags=["admin"], dependencies=[Depends(require_admin)])
 def import_sample():
     posts = json.loads(SAMPLE_FILE.read_text(encoding="utf-8"))
-    ids, skipped = [], 0
+    imported = refreshed = skipped = 0
     with db.conn() as c:
         for p in posts:
             when = datetime.now(timezone.utc) - timedelta(days=p.get("days_ago", 0))
-            new_id = ingest.ingest_post(c, p["text"], p["channel"], p.get("message_url"), when)
-            if new_id:
-                ids.append(new_id)
-            else:
+            res = ingest.ingest_post(c, p["text"], p["channel"], p.get("message_url"), when)
+            imported += res["new"]
+            refreshed += res["refreshed"]
+            if res["items"] == 0:
                 skipped += 1
-    return {"imported": len(ids), "skipped": skipped, "ids": ids}
+    return {"imported": imported, "refreshed": refreshed, "skipped": skipped}
 
 
 @app.post("/admin/expire", tags=["admin"], dependencies=[Depends(require_admin)])
