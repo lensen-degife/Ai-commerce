@@ -2,6 +2,11 @@
 
 Marketplace and transparency index for AI subscriptions (ChatGPT, Claude, Copilot, Gemini) in Ethiopia. It aggregates offers from public Telegram channels and direct seller submissions, normalizes ETB/USD pricing against official rates, flags risky listings, and tracks how long subscriptions actually last.
 
+## Live Deployment
+
+- **Web app:** [ai-commerce-bay.vercel.app](https://ai-commerce-bay.vercel.app)
+- **API health:** [ai-commerce-at4t.onrender.com/health](https://ai-commerce-at4t.onrender.com/health)
+
 ---
 
 ## Repository Structure
