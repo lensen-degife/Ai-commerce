@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ListingCard } from "@/components/ListingCard";
 import { ProductLogo } from "@/components/ProductLogo";
+import { Reveal } from "@/components/Reveal";
 import { getListings, getPriceIndex } from "@/lib/api";
 import type { Listing, PriceIndexResponse } from "@/lib/types";
 
@@ -68,25 +69,31 @@ export default function HomePage() {
       <section className="relative overflow-hidden bg-[#736e69] text-white">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
           <div>
-            <h1 className="text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
+            <h1 className="animate-fade-up text-3xl font-semibold leading-tight tracking-tight md:text-4xl">
               Select Best AI Plans
               <br />
               For Your Workflow
             </h1>
-            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">
+            <p
+              style={{ animationDelay: "100ms" }}
+              className="animate-fade-up mt-4 max-w-md text-sm leading-relaxed text-white/80"
+            >
               Live AI subscription offers aggregated from Ethiopian Telegram channels and verified
               sellers, benchmarked against official USD pricing.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div
+              style={{ animationDelay: "180ms" }}
+              className="animate-fade-up mt-7 flex flex-wrap gap-3"
+            >
               <a
                 href="#latest-offers"
-                className="rounded bg-[#1e1e1e] px-6 py-2.5 text-xs font-medium text-white transition hover:bg-black"
+                className="rounded bg-[#1e1e1e] px-6 py-2.5 text-xs font-medium text-white transition duration-200 hover:bg-black"
               >
                 Browse Offers
               </a>
               <Link
                 href="/scam-check"
-                className="rounded border border-white/30 px-5 py-2.5 text-xs font-medium text-white transition hover:bg-white/10"
+                className="rounded border border-white/30 px-5 py-2.5 text-xs font-medium text-white transition duration-200 hover:bg-white/10"
               >
                 Check a Post
               </Link>
@@ -94,7 +101,7 @@ export default function HomePage() {
           </div>
 
           {/* Right visual showcase with subtle dot grid */}
-          <div className="relative">
+          <div className="relative animate-fade-up" style={{ animationDelay: "140ms" }}>
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-6 -right-4 h-28 w-28 opacity-25"
@@ -104,12 +111,13 @@ export default function HomePage() {
               }}
             />
             <div className="relative grid grid-cols-2 gap-4 rounded-lg bg-white/10 p-5 backdrop-blur-xs">
-              {(["ChatGPT", "Claude", "Copilot", "Gemini"] as const).map((name) => {
+              {(["ChatGPT", "Claude", "Copilot", "Gemini"] as const).map((name, i) => {
                 const stat = priceIndex?.products[name];
                 return (
                   <div
                     key={name}
-                    className="flex items-center gap-3.5 rounded-md bg-white p-4 text-[#1e1e1e] shadow-sm"
+                    style={{ animationDelay: `${200 + i * 70}ms` }}
+                    className="animate-fade-up flex items-center gap-3.5 rounded-md bg-white p-4 text-[#1e1e1e] shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md"
                   >
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-[#f6f6f5]">
                       <ProductLogo product={name} size={28} />
@@ -130,55 +138,58 @@ export default function HomePage() {
 
       {/* Section 2: Tracked AI Products (mirrors "Crafted With Excellent Material") */}
       <section className="mx-auto max-w-6xl px-6 py-16">
-        <div className="grid items-center gap-10 md:grid-cols-3">
-          <div>
-            <h2 className="text-2xl font-semibold leading-snug text-[#1e1e1e]">
-              Tracked With
-              <br />
-              Real Market Data.
-            </h2>
-            <p className="mt-3 text-xs leading-relaxed text-[#6e6a66]">
-              Every offer is normalized to ETB per month and compared against official plan pricing
-              so you can spot fair deals immediately.
-            </p>
-            <Link
-              href="/price-index"
-              className="mt-5 inline-block rounded bg-[#1e1e1e] px-5 py-2 text-xs font-medium text-white transition hover:bg-black"
-            >
-              View Price Index
-            </Link>
-          </div>
+        <Reveal>
+          <div className="grid items-center gap-10 md:grid-cols-3">
+            <div>
+              <h2 className="text-2xl font-semibold leading-snug text-[#1e1e1e]">
+                Tracked With
+                <br />
+                Real Market Data.
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-[#6e6a66]">
+                Every offer is normalized to ETB per month and compared against official plan pricing
+                so you can spot fair deals immediately.
+              </p>
+              <Link
+                href="/price-index"
+                className="mt-5 inline-block rounded bg-[#1e1e1e] px-5 py-2 text-xs font-medium text-white transition hover:bg-black"
+              >
+                View Price Index
+              </Link>
+            </div>
 
-          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:col-span-2">
-            {(["ChatGPT", "Claude", "Copilot", "Gemini"] as const).map((name) => {
-              const stat = priceIndex?.products[name];
-              return (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => {
-                    setProduct(name);
-                    document.getElementById("latest-offers")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="group flex flex-col items-center text-center"
-                >
-                  <div className="flex h-28 w-full items-center justify-center rounded-md bg-[#f6f6f5] transition group-hover:bg-[#efeeec]">
-                    <ProductLogo product={name} size={48} />
-                  </div>
-                  <span className="mt-3 text-xs font-medium text-[#1e1e1e]">{name}</span>
-                  <span className="mt-0.5 text-xs text-[#6e6a66]">
-                    {stat ? `${stat.median.toLocaleString()} ETB med` : "No live offers"}
-                  </span>
-                </button>
-              );
-            })}
+            <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 md:col-span-2">
+              {(["ChatGPT", "Claude", "Copilot", "Gemini"] as const).map((name) => {
+                const stat = priceIndex?.products[name];
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    onClick={() => {
+                      setProduct(name);
+                      document.getElementById("latest-offers")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="group flex flex-col items-center text-center"
+                  >
+                    <div className="flex h-28 w-full items-center justify-center rounded-md bg-[#f6f6f5] transition-all duration-300 group-hover:-translate-y-1 group-hover:bg-[#efeeec]">
+                      <ProductLogo product={name} size={48} className="transition-transform duration-300 group-hover:scale-105" />
+                    </div>
+                    <span className="mt-3 text-xs font-medium text-[#1e1e1e]">{name}</span>
+                    <span className="mt-0.5 text-xs text-[#6e6a66]">
+                      {stat ? `${stat.median.toLocaleString()} ETB med` : "No live offers"}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* Section 3: Scam Check Spotlight (mirrors "Deluxe Sofa") */}
       <section className="mx-auto max-w-6xl px-6 py-10">
-        <div className="grid items-center gap-10 rounded-lg border border-[#e6e5e3] bg-[#fafafa] p-8 md:grid-cols-2 md:p-12">
+        <Reveal delay={80}>
+          <div className="grid items-center gap-10 rounded-lg border border-[#e6e5e3] bg-[#fafafa] p-8 md:grid-cols-2 md:p-12">
           <div className="rounded-md border border-[#e6e5e3] bg-white p-6 shadow-2xs">
             <div className="flex items-center justify-between border-b border-[#f0efed] pb-3">
               <div className="flex items-center gap-2.5">
@@ -213,6 +224,7 @@ export default function HomePage() {
             </Link>
           </div>
         </div>
+        </Reveal>
       </section>
 
       {/* Trust Score Guide */}
@@ -399,8 +411,14 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((item) => (
-              <ListingCard key={item.id} listing={item} />
+            {listings.map((item, idx) => (
+              <div
+                key={item.id}
+                style={{ animationDelay: `${Math.min(idx, 8) * 50}ms` }}
+                className="animate-fade-up"
+              >
+                <ListingCard listing={item} />
+              </div>
             ))}
           </div>
         )}

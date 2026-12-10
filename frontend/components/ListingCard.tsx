@@ -16,7 +16,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <Link
       href={`/listings/${listing.id}`}
-      className="group block overflow-hidden rounded-md border border-[#e6e5e3] bg-white transition hover:border-[#736e69] hover:shadow-sm"
+      className="group block overflow-hidden rounded-md border border-[#e6e5e3] bg-white transition-all duration-300 hover:-translate-y-1 hover:border-[#736e69] hover:shadow-md"
     >
       <div className="relative flex h-44 items-center justify-center bg-[#f6f6f5] p-6">
         <ProductLogo

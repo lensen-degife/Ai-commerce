@@ -44,7 +44,7 @@ export default function RootLayout({
         <Suspense fallback={<div className="h-[68px] bg-[#736e69]" />}>
           <Navbar />
         </Suspense>
-        <main className="flex-1">{children}</main>
+        <main className="flex-1 animate-fade-in">{children}</main>
         <Footer />
       </body>
     </html>
