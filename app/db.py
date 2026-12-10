@@ -1,0 +1,97 @@
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import config
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS sellers(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  handle TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  handle_verified INTEGER NOT NULL DEFAULT 0,
+  verified INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS listings(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  dedupe_key TEXT NOT NULL UNIQUE,
+  source TEXT NOT NULL CHECK(source IN ('telegram','seller_upload')),
+  channel TEXT,
+  message_url TEXT,
+  seller_id INTEGER REFERENCES sellers(id),
+  seller_handle TEXT NOT NULL,
+  product TEXT NOT NULL,
+  plan TEXT NOT NULL,
+  months INTEGER NOT NULL,
+  price_etb INTEGER NOT NULL,
+  offer_type TEXT NOT NULL,
+  payment_methods TEXT NOT NULL DEFAULT '[]',
+  warranty_days INTEGER NOT NULL DEFAULT 0,
+  proof_url TEXT,
+  status TEXT NOT NULL DEFAULT 'live'
+    CHECK(status IN ('pending','live','rejected','expired','removed')),
+  confidence REAL,
+  raw_text TEXT,
+  posted_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_listings_status ON listings(status, posted_at);
+CREATE INDEX IF NOT EXISTS idx_listings_seller ON listings(seller_handle);
+CREATE TABLE IF NOT EXISTS reports(
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  listing_id INTEGER NOT NULL REFERENCES listings(id),
+  seller_handle TEXT NOT NULL,
+  reporter_id TEXT NOT NULL,
+  promised_months INTEGER NOT NULL,
+  actual_months INTEGER NOT NULL,
+  note TEXT,
+  created_at TEXT NOT NULL,
+  UNIQUE(reporter_id, listing_id)
+);
+CREATE INDEX IF NOT EXISTS idx_reports_seller ON reports(seller_handle);
+CREATE TABLE IF NOT EXISTS claims(
+  handle TEXT PRIMARY KEY,
+  seller_id INTEGER NOT NULL REFERENCES sellers(id),
+  code TEXT NOT NULL,
+  confirmed INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+"""
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def to_iso(value) -> str:
+    """Normalize a datetime or ISO string to UTC ISO format."""
+    if value is None:
+        return now()
+    if isinstance(value, str):
+        value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+def init_db() -> None:
+    Path(config.DB_PATH).parent.mkdir(parents=True, exist_ok=True)
+    with conn() as c:
+        c.executescript(SCHEMA)
+
+
+@contextmanager
+def conn():
+    c = sqlite3.connect(config.DB_PATH)
+    c.row_factory = sqlite3.Row
+    c.execute("PRAGMA foreign_keys=ON")
+    try:
+        yield c
+        c.commit()
+    except Exception:
+        c.rollback()
+        raise
+    finally:
+        c.close()

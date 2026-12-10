@@ -1,0 +1,148 @@
+============================================================ geminipro18
+[3863] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Apple Pay⁣ |  | 💵 **Price:** 5.93 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3862] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Business Admin 1M |  | 💵 **Price:** 9.60 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3859] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Muse AI Account 1B Tokens |  | 💵 **Price:** 0.19 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3858] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Apple Pay |  | 💵 **Price:** 6.20 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3854] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Suno Pro 1 Month |  | 💵 **Price:** 7.76 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3842] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Business CDK | Your Own Email |  | 💵 **Price:** 15.00 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3838] product=Gemini price=None months=6 -> no price
+     🔥 **Restocked!** |  | ✨ Gemini Plus 6 Months [No card] |  | 💵 **Price:** 4.66 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3835] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Pix |  | 💵 **Price:** 5.00 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3811] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Google Pay |  | 💵 **Price:** 6.80 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3788] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M GGPAY |  | 💵 **Price:** 6.88 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3786] product=ChatGPT price=None months=1 -> no price
+     📢 **Important Notice Regarding ChatGPT Accounts** |  | Friends, OpenAI has recently become more aggressive in blocking ChatGPT accounts. |  | Even accounts that were previously considered reliable can now be 
+[3780] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Go 1M |  | 💵 **Price:** 4.20 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3695] product=ChatGPT price=None months=3 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Go 3 months |  | 💵 **Price:** 4.85 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3674] product=Gemini price=None months=12 -> no price
+     🔥 **Restocked!** |  | ✨ Gemini Plus 12 Months |  | 💵 **Price:** 0.85 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3617] product=Gemini price=None months=12 -> no price
+     🛍 **Flash Sale: ****✨**** Gemini Plus 12 Months** |  | 💵 **Flash sale price:** **0.89 USD** |  | 📦 **Bulk prices:** | • 25+ pcs — **0.80 USD** each | • 50+ pcs — **0.70 USD** each |  | ⚡️ Instant delivery after payme
+[3607] product=Gemini price=None months=1 -> no price
+     The quality of the latest batches of Gemini Plus 12-month links has improved.  |  | No used links have been found so far.
+[3606] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Google Pay |  | 💵 **Price:** 5.30 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3493] product=None price=None months=1 -> no product, no price
+     🛍 **Flash Sale: ****✨**** Grok Plus 1 Month — Flash Sale** |  | 💵 **Flash sale price:** ~~5.00 USD~~ → **4.00 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price
+[3484] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Grok Plus 1 Month — Flash Sale |  | 💵 **Price:** 4.00 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3463] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Business CDK | Your Own Email |  | 💵 **Price:** 15.00 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3459] product=Gemini price=None months=6 -> no price
+     🛍 **Flash Sale: ****✨**** Gemini Plus 6 Months [No card]** |  | 💵 **Flash sale price:** **1.50 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3430] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Apple Pay |  | 💵 **Price:** 5.30 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3429] product=ChatGPT price=None months=1 -> no price
+     🛍 **Flash Sale: ****✨**** ChatGPT Plus 1M GGPAY** |  | 💵 **Flash sale price:** **4.48 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3403] product=None price=None months=1 -> no product, no price
+     🆕 **New product** |  | ✨ AntiGravity Full Model 6M FAM |  | 💵 **Price:** **6.30 USD** | 📦 **Available now**
+[3396] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Autodesk Admin Access |  | 💵 **Price:** 8.50 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3394] product=None price=None months=1 -> no product, no price
+     🚀 Reseller Dashboard Is Now Available |  | A complete reseller dashboard is now available in the API section of our website. |  | You can now: | • Create and manage your API key | • Track your sales and orders | • 
+[3390] product=ChatGPT price=None months=3 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Go 3 months |  | 💵 **Price:** 4.90 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3369] product=None price=None months=3 -> no product, no price
+     🛍 **Flash Sale: ****✨**** ElevenLabs Creator 3 Months** |  | 💵 **Flash sale price:** **4.50 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3350] product=ChatGPT price=None months=1 -> no price
+     🆕 **New product** |  | ✨ ChatGPT Business Admin |  | 💵 **Price:** **12.65 USD** | 📦 **Available now**
+[3345] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Muse AI 30-31B Tokens |  | 💵 **Price:** 1.30 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3336] product=ChatGPT price=None months=1 -> no price
+     🛍 **Flash Sale: ****✨**** ChatGPT Plus 1M Apple Pay⁣** |  | 💵 **Flash sale price:** **4.55 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3335] product=None price=None months=1 -> no product, no price
+     🆕 **New product** |  | ✨ Grok Plus 30 Days |  | 💵 **Price:** **7.95 USD** | 📦 **Available now**
+[3334] product=None price=None months=3 -> no product, no price
+     🔥 **Restocked!** |  | ✨ ElevenLabs Creator 3 Months |  | 💵 **Price:** 5.99 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3325] product=ChatGPT price=None months=1 -> no price
+     🛍 **Flash Sale: ****✨**** ChatGPT Plus 1M Google Pay** |  | 💵 **Flash sale price:** **4.90 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3323] product=ChatGPT price=None months=1 -> no price
+     🛍 **Flash Sale: ****✨**** ChatGPT Plus 1M GGPAY** |  | 💵 **Flash sale price:** **4.99 USD** |  | ⚡️ Instant delivery after payment | ⏳ Limited-time offer. | After the flash sale, the price goes back up.
+[3310] product=None price=None months=1 -> no product, no price
+     🆕 **New product** |  | ✨ Figma Pro 1 Month |  | 💵 **Price:** **1.40 USD** | 📦 **Available now**
+[3309] product=None price=None months=1 -> no product, no price
+     🆕 **New product** |  | Meta AI Premium 7 Days |  | 💵 **Price:** **1.80 USD** | 📦 **Available now**
+[3306] product=None price=None months=1 -> no product, no price
+     🔥 **Restocked!** |  | ✨ Grok + Cursor Premium 14 Days |  | 💵 **Price:** 9.00 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+[3299] product=ChatGPT price=None months=1 -> no price
+     **Lifehack many people don’t know** |  | If you use Gmail, you can link up to five ChatGPT accounts to one real mailbox. |  | **For example, if your email is:** |  | account@gmail.com |  | **You can use the same mail
+[3298] product=ChatGPT price=None months=1 -> no price
+     🔥 **Restocked!** |  | ✨ ChatGPT Plus 1M Apple Pay |  | 💵 **Price:** 4.99 USD |  | ⚡️ Instant delivery after payment | ⏳ Limited stock available
+SUMMARY geminipro18: ok=0, no_product=14, no_price=40
+============================================================ src08
+[952] product=ChatGPT price=0 months=1 -> no price
+     ❗️❗️❗️ | ✨ Chatgpt Plus 1 month (No warranty) is available!  |  | 📦 Stock: 500 | 💵 Price: 500.00 ETB | ⚡ Automatic delivery |  | Tap below to buy it now.
+[950] product=None price=None months=1 -> no product, no price
+     🏷 Grok AI's premium plan is available in this event The promo code will automatically be sent to your email within 24 hours 🚀 |  | Event link :https://www.mlh.com/partners/spacexsi
+[948] product=None price=None months=12 -> no product, no price
+     Yearly plan Available ✅
+[947] product=Gemini price=None months=1 -> no price
+     We've been offering Gemini Pro 18-month links because we carefully consider the risks associated with every product before making it available to our customers. With these links, the primary known ris
+[945] product=None price=None months=1 -> no product, no price
+     facing issues with ur canva? Dm @Nmhackk
+[944] product=None price=None months=1 -> no product, no price
+     People who still pay 20-30$ for digital subscriptions 🤣
+[942] product=None price=None months=1 -> no product, no price
+     Available @Nmhackk 🎖️
+[941] product=None price=None months=1 -> no product, no price
+     I have tried their services and it is really great and just wanted to recommend u guys
+[938] product=None price=None months=3 -> no product, no price
+     PARADEV PRO FREE FOR 3 MONTHS |  | ⛓https://paradev.com |  | 🔑USE THIS CODE: `BFCM2026`
+[937] product=None price=None months=1 -> no product, no price
+     Hello guys just wanted to let u know I'm back I'll reply to yall now
+[935] product=None price=3500 months=1 -> no product
+     📦**  Super Grok + ****🏷**** Cursor Premium 1 month ****🤩** |  | 🤩 **Price**: 3,500 ETB | 🤩 **Warranty**: 25 days | ⚡️ **Delivery Format**: Mail + Password (Full access) |  | **Available **@vxsells_bot** **✅
+[934] product=None price=None months=1 -> no product, no price
+     I'll be back with new things so stay tuned.
+[933] product=None price=None months=1 -> no product, no price
+     Hello everyone, this is Nahom. Just a quick update replies have already been slower than usual recently, and I may continue being less active this week and next week as well. |  | Everything is still bein
+[932] product=None price=None months=1 -> no product, no price
+     ❗️❗️❗️
+[931] product=None price=None months=1 -> no product, no price
+     💎 FREE Kimi K3.1 Pro on NVIDIA! |  | ✨ Access Kimi K3.1 Pro for Free | ✨ Advanced AI Reasoning | ✨ Powerful AI Coding Capabilities |  | 🌅 Try It Here: https://build.nvidia.com/moonshotai/kimi-k3_1-pro/playground
+[930] product=Gemini price=0 months=12 -> no price
+     📦**In stock** (18) |  | **📦**** Telegram Stars · 515 Stars | ****📦**** Figma Edu 12 month · 1350.00 ETB · (4) | ****📦**** Canva Edu Pro 2 year · 500.00 ETB · (open) | ****📦**** Udemy Personal Plan 1 Month · 550
+[929] product=ChatGPT price=0 months=1 -> no price
+     ❗️❗️❗️ | ✨ Chatgpt Plus 1 month is available!  |  | 📦 Stock: 50 | 💵 Price: 900.00 ETB | ⚡ Automatic delivery |  | Tap below to buy it now.
+[928] product=Gemini price=0 months=12 -> no price
+     📦**In stock** (20) |  | **📦****Telegram Stars · 565 Stars | ****📦**** Nord VPN 3M Link · 800.00 ETB · (13) | ****📦**** Figma Edu 12 month · 1350.00 ETB · (18) | ****📦**** Canva Edu Pro 2 year · 500.00 ETB · (op
+[926] product=ChatGPT price=0 months=1 -> no price
+     ❗️❗️❗️ | ✨ Chatgpt Plus 1 month is available!  |  | 📦 Stock: 50 | 💵 Price: 900.00 ETB | ⚡ Automatic delivery |  | Tap below to buy it now.
+[925] product=None price=None months=1 -> no product, no price
+     Dont miss this one guys u might regret it.
+[924] product=Gemini price=0 months=6 -> no price
+     📦 **In stock** (19) |  | **📦**** Telegram Stars · 615 Stars | ****📦**** Gemini Plus 6 month Link · 500.00 ETB · (188) | ****📦**** Gemini Plus 12 month Link · 400.00 ETB · (133) | ****📦**** Nord VPN 3M Link · 80
+[923] product=None price=None months=1 -> no product, no price
+     This is codex phone number verification, not free account.
+[922] product=None price=None months=1 -> no product, no price
+     free btw
+[921] product=None price=None months=1 -> no product, no price
+     if anyone needs🤖codex verification DM @Nmhackk ✅
+[919] product=ChatGPT price=900 months=1 -> OK
+     🎮** Chatgpt Plus 1 month (No warranty) available for 900 ETB only**.💎 |  | 😍 Bot @vxsells_bot
+[918] product=Gemini price=0 months=12 -> no price
+     📦**In stock** (19) |  | **📦**** Telegram Stars · 615 Stars | ****📦**** Figma Edu 12 month · 1350.00 ETB · (12) | ****📦**** Canva Edu Pro 2 year · 500.00 ETB · (open) | ****📦**** Udemy Personal Plan 1 Month · 55
+[917] product=Gemini price=0 months=3 -> no price
+     📦**In stock** (19) |  | **📦**** Telegram Stars · 1681 Stars | ****📦**** Telegram Premium 3 months · 2500.00 ETB · (2) | ****📦**** Telegram Premium 6 months · 3500.00 ETB · (1) | ****📦**** Gemini Plus 6 month Li
+[916] product=None price=None months=1 -> no product, no price
+     Only 12 accounts available
+[915] product=None price=None months=1 -> no product, no price
+     🎮 **Hugging face 20$ credit accounts** |  | 🟢You can run open-source AI models through the API | 🟢 host apps on CPU or GPU-powered servers (Spaces) | 🟢deploy dedicated model endpoints, and train models. | 🟢Not 
+[914] product=ChatGPT price=1900 months=1 -> OK
+     🎮 ChatGPT Plus 1 month (Full warranty) |  |       💴**Price**: 1,900 ETB |       🛡**Warranty**: 25 days |       📥**Format**: Email + Password + 2FA    |         | Available @vxsells_bot ✅    
+[913] product=Gemini price=0 months=3 -> no price
+     📦**In stock** (19) |  | 📦** Telegram Stars · 1831 Stars | ****📦**** Telegram Premium 3 months · 2500.00 ETB · (2) | ****📦**** Telegram Premium 6 months · 3500.00 ETB · (1) | ****📦**** Gemini Plus 12 month Link 
+[912] product=Copilot price=1000 months=1 -> OK
+     ➖Get a Copilot Business seat with premium Al access for only 1,000 ETB. Each seat includes 1,900 Al credits and access to powerful premium models like Opus 4.8🤖, GPT-5.5🤖. and Gemini 3.1🤖. |  | 👨‍💻Great f
+SUMMARY src08: ok=3, no_product=19, no_price=28

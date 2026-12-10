@@ -1,0 +1,489 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-10T00:00:00.000Z",
+  "__export_source": "ethio-sub-market",
+  "resources": [
+    {
+      "_id": "wrk_ethiosub",
+      "_type": "workspace",
+      "name": "Ethio Sub Market API",
+      "description": "Import, pick the Local environment, run folders top to bottom.",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_base",
+      "_type": "environment",
+      "parentId": "wrk_ethiosub",
+      "name": "Base Environment",
+      "data": {
+        "base_url": "http://127.0.0.1:8000",
+        "token": "",
+        "admin_token": "admin-dev-token",
+        "handle": "@abel_demo",
+        "password": "password123",
+        "listing_id": 1,
+        "reporter_id": "insomnia-device-001"
+      }
+    },
+    {
+      "_id": "fld_sys",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "0. System",
+      "environment": {}
+    },
+    {
+      "_id": "req_001",
+      "_type": "request",
+      "parentId": "fld_sys",
+      "name": "Health",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/health",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_auth",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "1. Auth (seller)",
+      "environment": {}
+    },
+    {
+      "_id": "req_002",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Register seller",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/register",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"handle\": \"{{ _.handle }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_003",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Login (copy access_token into environment 'token')",
+      "description": "Copy the access_token from the response into the environment variable token.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/auth/login",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"handle\": \"{{ _.handle }}\",\n  \"password\": \"{{ _.password }}\"\n}"
+      }
+    },
+    {
+      "_id": "req_004",
+      "_type": "request",
+      "parentId": "fld_auth",
+      "name": "Who am I",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/auth/me",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_admin",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "2. Admin: load data",
+      "environment": {}
+    },
+    {
+      "_id": "req_005",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Import sample Telegram posts",
+      "description": "Parses data/sample_posts.json like the Telegram worker would.",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/import-sample",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_006",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Import custom posts",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/import",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        },
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"posts\": [\n    {\n      \"channel\": \"my_channel\",\n      \"message_url\": \"https://t.me/my_channel/1\",\n      \"text\": \"Claude Pro 1 month 3100 birr on your own account, Telebirr @my_seller1\"\n    }\n  ]\n}"
+      }
+    },
+    {
+      "_id": "req_007",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "List pending listings",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/admin/listings?status=pending",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_008",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Approve listing",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/listings/{{ _.listing_id }}/approve",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_009",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Reject listing",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/listings/{{ _.listing_id }}/reject",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_010",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Verify seller",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/sellers/{{ _.handle }}/verify",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_011",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Confirm handle claim",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/claims/{{ _.handle }}/confirm",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_012",
+      "_type": "request",
+      "parentId": "fld_admin",
+      "name": "Expire old listings",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/admin/expire",
+      "headers": [
+        {
+          "name": "X-Admin-Token",
+          "value": "{{ _.admin_token }}"
+        }
+      ],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_list",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "3. Listings (public)",
+      "environment": {}
+    },
+    {
+      "_id": "req_013",
+      "_type": "request",
+      "parentId": "fld_list",
+      "name": "All listings (cheapest per month)",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/listings",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_014",
+      "_type": "request",
+      "parentId": "fld_list",
+      "name": "Filter: Claude, own account, Telebirr, most trusted",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/listings?product=Claude&offer_type=own_account&payment=Telebirr&sort=trust",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_015",
+      "_type": "request",
+      "parentId": "fld_list",
+      "name": "Filter: under 1500 birr per month",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/listings?max_per_month=1500",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_016",
+      "_type": "request",
+      "parentId": "fld_list",
+      "name": "Listing detail",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/listings/{{ _.listing_id }}",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_017",
+      "_type": "request",
+      "parentId": "fld_list",
+      "name": "Price index",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/stats/price-index",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "fld_sell",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "4. Seller actions",
+      "environment": {}
+    },
+    {
+      "_id": "req_018",
+      "_type": "request",
+      "parentId": "fld_sell",
+      "name": "Create listing (goes pending)",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/listings",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      },
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"product\": \"Claude\",\n  \"plan\": \"Pro\",\n  \"months\": 1,\n  \"price_etb\": 3200,\n  \"offer_type\": \"own_account\",\n  \"payment_methods\": [\n    \"Telebirr\",\n    \"CBE Birr\"\n  ],\n  \"warranty_days\": 30\n}"
+      }
+    },
+    {
+      "_id": "req_019",
+      "_type": "request",
+      "parentId": "fld_sell",
+      "name": "My listings",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/my/listings",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_020",
+      "_type": "request",
+      "parentId": "fld_sell",
+      "name": "Remove listing",
+      "description": "",
+      "method": "DELETE",
+      "url": "{{ _.base_url }}/listings/{{ _.listing_id }}",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "req_021",
+      "_type": "request",
+      "parentId": "fld_sell",
+      "name": "Start handle claim",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/claims",
+      "headers": [],
+      "parameters": [],
+      "authentication": {
+        "type": "bearer",
+        "token": "{{ _.token }}"
+      }
+    },
+    {
+      "_id": "fld_buy",
+      "_type": "request_group",
+      "parentId": "wrk_ethiosub",
+      "name": "5. Buyer actions",
+      "environment": {}
+    },
+    {
+      "_id": "req_022",
+      "_type": "request",
+      "parentId": "fld_buy",
+      "name": "Report how long it lasted",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/reports",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"listing_id\": {{ _.listing_id }},\n  \"reporter_id\": \"{{ _.reporter_id }}\",\n  \"promised_months\": 12,\n  \"actual_months\": 3,\n  \"note\": \"Stopped working after 3 months\"\n}"
+      }
+    },
+    {
+      "_id": "req_023",
+      "_type": "request",
+      "parentId": "fld_buy",
+      "name": "Seller profile",
+      "description": "",
+      "method": "GET",
+      "url": "{{ _.base_url }}/sellers/@abel_subs",
+      "headers": [],
+      "parameters": [],
+      "authentication": {}
+    },
+    {
+      "_id": "req_024",
+      "_type": "request",
+      "parentId": "fld_buy",
+      "name": "Scam check: risky offer",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/scam-check",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"ChatGPT Plus 18 months 1500 birr unlimited, shared, pay first @abel_subs\"\n}"
+      }
+    },
+    {
+      "_id": "req_025",
+      "_type": "request",
+      "parentId": "fld_buy",
+      "name": "Scam check: reasonable offer",
+      "description": "",
+      "method": "POST",
+      "url": "{{ _.base_url }}/scam-check",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json"
+        }
+      ],
+      "parameters": [],
+      "authentication": {},
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"text\": \"ChatGPT Plus 1 month 3000 birr activated on your own account, Telebirr\"\n}"
+      }
+    }
+  ]
+}
