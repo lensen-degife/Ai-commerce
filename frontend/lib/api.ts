@@ -37,6 +37,7 @@ export function getListings(params?: {
   offer_type?: string;
   payment?: string;
   source?: string;
+  q?: string;
   max_per_month?: number;
   sort?: "price_per_month" | "newest" | "trust";
   limit?: number;
@@ -190,6 +191,17 @@ export function adminImportSample(adminToken: string): Promise<{
   return req("/admin/import-sample", {
     method: "POST",
     headers: { "X-Admin-Token": adminToken },
+  });
+}
+
+export function adminImportPosts(
+  adminToken: string,
+  posts: Array<{ text: string; channel: string; message_url?: string; posted_at?: string }>
+): Promise<{ imported: number; refreshed: number; skipped: number }> {
+  return req("/admin/import", {
+    method: "POST",
+    headers: { "X-Admin-Token": adminToken },
+    body: JSON.stringify({ posts }),
   });
 }
 

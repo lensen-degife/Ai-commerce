@@ -6,6 +6,7 @@ import {
   adminConfirmClaim,
   adminExpire,
   adminGetListings,
+  adminImportPosts,
   adminImportSample,
   adminRejectListing,
   adminVerifySeller,
@@ -16,6 +17,9 @@ export default function AdminPage() {
   const [token, setToken] = useState("");
   const [pending, setPending] = useState<Listing[]>([]);
   const [claimHandle, setClaimHandle] = useState("@");
+  const [importChannel, setImportChannel] = useState("");
+  const [importUrl, setImportUrl] = useState("");
+  const [importText, setImportText] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -77,6 +81,24 @@ export default function AdminPage() {
       setStatusMsg(`Verified seller ${r.handle}.`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Verify seller failed");
+    }
+  }
+
+  async function handleImportPost(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const r = await adminImportPosts(token, [
+        {
+          channel: importChannel.trim(),
+          text: importText,
+          message_url: importUrl.trim() || undefined,
+        },
+      ]);
+      setStatusMsg(`Import post -> Imported: ${r.imported}, Refreshed: ${r.refreshed}, Skipped: ${r.skipped}`);
+      if (r.imported > 0 || r.refreshed > 0) setImportText("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Post import failed");
     }
   }
 
@@ -205,6 +227,51 @@ export default function AdminPage() {
           </div>
         </div>
       </div>
+
+      <form onSubmit={handleImportPost} className="mt-8 rounded-lg border border-[#e6e5e3] bg-white p-6">
+        <h2 className="text-base font-semibold">Import a Telegram Post</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="block text-xs font-medium">Channel Username</label>
+            <input
+              type="text"
+              value={importChannel}
+              onChange={(e) => setImportChannel(e.target.value)}
+              placeholder="e.g. abel_subs"
+              required
+              className="mt-1 w-full rounded border border-[#e6e5e3] px-3 py-2 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium">Message URL (optional)</label>
+            <input
+              type="url"
+              value={importUrl}
+              onChange={(e) => setImportUrl(e.target.value)}
+              placeholder="https://t.me/abel_subs/105"
+              className="mt-1 w-full rounded border border-[#e6e5e3] px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+        <div className="mt-4">
+          <label className="block text-xs font-medium">Post Text</label>
+          <textarea
+            rows={4}
+            value={importText}
+            onChange={(e) => setImportText(e.target.value)}
+            minLength={5}
+            required
+            placeholder="Paste Telegram post or catalog..."
+            className="mt-1 w-full rounded border border-[#e6e5e3] p-3 text-sm"
+          />
+        </div>
+        <button
+          type="submit"
+          className="mt-4 rounded bg-[#1e1e1e] px-5 py-2 text-xs font-medium text-white hover:bg-black"
+        >
+          Import Post
+        </button>
+      </form>
     </div>
   );
 }

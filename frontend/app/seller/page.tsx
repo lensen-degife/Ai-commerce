@@ -30,6 +30,7 @@ export default function SellerPortalPage() {
   const [priceEtb, setPriceEtb] = useState(3200);
   const [offerType, setOfferType] = useState("own_account");
   const [warrantyDays, setWarrantyDays] = useState(30);
+  const [proofUrl, setProofUrl] = useState("");
   const [payments, setPayments] = useState<string[]>(["Telebirr"]);
   const [msg, setMsg] = useState<string | null>(null);
   const [claimCode, setClaimCode] = useState<string | null>(null);
@@ -80,6 +81,7 @@ export default function SellerPortalPage() {
         offer_type: offerType,
         payment_methods: payments,
         warranty_days: Number(warrantyDays),
+        proof_url: proofUrl.trim() || undefined,
       });
       setMsg("Listing submitted (status: pending admin approval).");
       const l = await getMyListings(token);
@@ -265,6 +267,16 @@ export default function SellerPortalPage() {
                 max={365}
                 value={warrantyDays}
                 onChange={(e) => setWarrantyDays(Number(e.target.value))}
+                className="mt-1 w-full rounded border border-[#e6e5e3] px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-medium">Proof URL (optional)</label>
+              <input
+                type="url"
+                value={proofUrl}
+                onChange={(e) => setProofUrl(e.target.value)}
+                placeholder="https://..."
                 className="mt-1 w-full rounded border border-[#e6e5e3] px-3 py-2 text-sm"
               />
             </div>

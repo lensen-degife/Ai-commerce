@@ -164,3 +164,15 @@ def test_catalog_post_imports_one_listing_per_tracked_line(client):
     assert len(live) == 2
     assert {i["months"] for i in live} == {6, 12}
     assert {i["price_etb"] for i in live} == {500, 400}
+
+
+def test_listings_search_and_pagination(client):
+    client.post("/admin/import-sample", headers=ADMIN)
+    res = client.get("/listings", params={"q": "copilot"}).json()
+    assert res["total"] >= 1
+    assert all("Copilot" in i["product"] for i in res["items"])
+    page1 = client.get("/listings", params={"limit": 3, "offset": 0}).json()
+    page2 = client.get("/listings", params={"limit": 3, "offset": 3}).json()
+    assert len(page1["items"]) == 3
+    assert len(page2["items"]) >= 1
+    assert {i["id"] for i in page1["items"]}.isdisjoint({i["id"] for i in page2["items"]})

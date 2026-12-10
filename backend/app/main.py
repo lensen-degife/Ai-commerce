@@ -97,6 +97,7 @@ def me(seller=Depends(current_seller)):
 @app.get("/listings", tags=["listings"])
 def list_listings(product: Optional[str] = None, offer_type: Optional[str] = None,
                   payment: Optional[str] = None, source: Optional[str] = None,
+                  q: Optional[str] = Query(default=None, max_length=100),
                   max_per_month: Optional[float] = Query(default=None, gt=0),
                   sort: str = Query("price_per_month", pattern="^(price_per_month|newest|trust)$"),
                   limit: int = Query(50, ge=1, le=200), offset: int = Query(0, ge=0)):
@@ -109,6 +110,12 @@ def list_listings(product: Optional[str] = None, offer_type: Optional[str] = Non
         items = [scoring.format_listing(c, r) for r in c.execute(sql, args).fetchall()]
     if payment:
         items = [i for i in items if payment in i["payment_methods"]]
+    if q and q.strip():
+        needle = q.strip().lower()
+        items = [
+            i for i in items
+            if needle in f"{i.get('title') or ''} {i['product']} {i['plan']} {i['seller_handle']}".lower()
+        ]
     if max_per_month:
         items = [i for i in items if i["price_per_month_etb"] <= max_per_month]
     key = {"price_per_month": lambda i: i["price_per_month_etb"],

@@ -19,6 +19,8 @@ const PAYMENTS = ["", "Telebirr", "CBE Birr", "Bank transfer", "Cash", "USDT"];
 export default function HomePage() {
   const [featured, setFeatured] = useState<Listing[]>([]);
   const [listings, setListings] = useState<Listing[]>([]);
+  const [total, setTotal] = useState(0);
+  const [limit, setLimit] = useState(12);
   const [priceIndex, setPriceIndex] = useState<PriceIndexResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -26,6 +28,7 @@ export default function HomePage() {
   const [product, setProduct] = useState<string>("All");
   const [offerType, setOfferType] = useState<string>("");
   const [payment, setPayment] = useState<string>("");
+  const [query, setQuery] = useState<string>("");
   const [sort, setSort] = useState<"price_per_month" | "newest" | "trust">("newest");
 
   useEffect(() => {
@@ -46,16 +49,18 @@ export default function HomePage() {
       product: product === "All" ? undefined : product,
       offer_type: offerType || undefined,
       payment: payment || undefined,
+      q: query.trim() || undefined,
       sort,
-      limit: 24,
+      limit,
     })
       .then((res) => {
         setListings(res.items);
+        setTotal(res.total);
         setError(null);
       })
       .catch((e) => setError(e instanceof Error ? e.message : "Failed to load listings"))
       .finally(() => setLoading(false));
-  }, [product, offerType, payment, sort]);
+  }, [product, offerType, payment, query, sort, limit]);
 
   return (
     <div>
@@ -283,6 +288,16 @@ export default function HomePage() {
         {/* Secondary filters */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-3">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(12);
+              }}
+              placeholder="Search title or @seller..."
+              className="rounded border border-[#e6e5e3] bg-white px-3 py-1.5 text-xs text-[#1e1e1e] placeholder:text-[#6e6a66]"
+            />
             <select
               value={offerType}
               onChange={(e) => setOfferType(e.target.value)}
@@ -346,6 +361,18 @@ export default function HomePage() {
             {listings.map((item) => (
               <ListingCard key={item.id} listing={item} />
             ))}
+          </div>
+        )}
+
+        {!loading && listings.length < total && (
+          <div className="mt-8 text-center">
+            <button
+              type="button"
+              onClick={() => setLimit((n) => n + 12)}
+              className="rounded bg-[#1e1e1e] px-6 py-2.5 text-xs font-medium text-white transition hover:bg-black"
+            >
+              Load More ({listings.length} of {total})
+            </button>
           </div>
         )}
       </section>

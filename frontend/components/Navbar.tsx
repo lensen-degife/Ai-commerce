@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -14,6 +15,7 @@ const LINKS = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
 
   return (
     <header className="bg-[#736e69] text-white">
@@ -39,7 +41,7 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="hidden items-center gap-3 md:flex">
           <Link
             href="/scam-check"
             className="rounded border border-white/25 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/10"
@@ -53,7 +55,33 @@ export function Navbar() {
             Seller Portal
           </Link>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-label="Toggle menu"
+          className="rounded border border-white/25 px-3 py-1.5 text-xs font-medium md:hidden"
+        >
+          {open ? "Close" : "Menu"}
+        </button>
       </div>
+
+      {open && (
+        <nav className="border-t border-white/15 px-6 py-4 md:hidden">
+          <div className="flex flex-col gap-3 text-sm">
+            {LINKS.map((l) => (
+              <Link
+                key={l.href}
+                href={l.href}
+                onClick={() => setOpen(false)}
+                className="text-white/90 hover:text-white"
+              >
+                {l.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </header>
   );
 }
