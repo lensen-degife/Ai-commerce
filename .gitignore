@@ -1,7 +1,17 @@
-.env
-*.session
-*.session-journal
-__pycache__/
+# Python / Backend
 .venv/
-data/*.db
+__pycache__/
+*.py[cod]
 .pytest_cache/
+.env
+data/*.db
+worker/*.session*
+
+# Node / Frontend
+node_modules/
+.next/
+out/
+.env.local
+.env*.local
+npm-debug.log*
+.DS_Store
